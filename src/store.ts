@@ -73,7 +73,7 @@ export interface State {
   checklists: Record<Kind, string[]>
   meter: { value: number; date: string }
   nextWeek: NextWeek | null
-  inbal: { onboarded: boolean; recurring: boolean; pushShown: boolean }
+  inbal: { recurring: boolean; pushShown: boolean }
 }
 
 /* ---------- calendar helpers: the prototype lives on Tuesday 15.12.2026, 09:41 ---------- */
@@ -251,7 +251,7 @@ function seed(): State {
     },
     meter: { value: 1241, date: 'שני 14.12' },
     nextWeek: null,
-    inbal: { onboarded: false, recurring: false, pushShown: false },
+    inbal: { recurring: false, pushShown: false },
   }
 }
 

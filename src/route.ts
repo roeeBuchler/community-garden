@@ -24,6 +24,7 @@ export function go(to: string) {
   const nav = () => {
     window.location.hash = to
     window.scrollTo(0, 0)
+    document.getElementById('scroll-root')?.scrollTo(0, 0)
   }
   if (guard) guard(nav)
   else nav()
@@ -33,5 +34,4 @@ export const INTERFACES = [
   { label: 'גיא – מחשב', to: '/guy/board' },
   { label: 'גיא – טלפון', to: '/guy-phone' },
   { label: 'ענבל והנערים – טלפון', to: '/inbal' },
-  { label: 'ענבל – פעם ראשונה', to: '/inbal/welcome' },
 ]

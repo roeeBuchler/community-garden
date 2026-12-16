@@ -53,12 +53,13 @@ export default function GardenData() {
         sub="הנתונים מתמלאים מהתיעוד בטלפון (מסך 1.5). כדי לתקן נתון לוחצים על עריכה בכרטיס או על השורה עצמה. חודשים שנסגרו נעולים."
       />
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.4fr 1fr' }, gap: 3.5, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1.4fr) minmax(0, 1fr)' }, gap: 4, alignItems: 'start' }}>
         <Sheet>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography sx={cardTitle}>כניסות ויציאות לפי חודש</Typography>
             {editBtn('month', 'עריכת נתוני החודש')}
           </Box>
+          <Box sx={{ overflowX: 'auto' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -98,6 +99,7 @@ export default function GardenData() {
               ))}
             </TableBody>
           </Table>
+          </Box>
         </Sheet>
 
         <Sheet>
@@ -130,6 +132,7 @@ export default function GardenData() {
             <Typography sx={cardTitle}>מלאי הכלים במחסן</Typography>
             {editBtn('tools', 'עריכת מלאי הכלים')}
           </Box>
+          <Box sx={{ overflowX: 'auto' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -160,6 +163,7 @@ export default function GardenData() {
               })}
             </TableBody>
           </Table>
+          </Box>
           {broken.length > 0 && (
             <Typography sx={{ mt: 1.5, fontSize: 14, color: 'error.main' }}>
               לא תקינים: {broken.map((t) => `${t.name} (${t.total - t.ok})`).join(', ')}.{' '}
@@ -184,7 +188,8 @@ export default function GardenData() {
           <Link component="button" onClick={() => go('/guy/board')} sx={{ mt: 0.5, fontSize: 14 }}>
             פתיחה בלוח השיבוץ
           </Link>
-          <Table size="small" sx={{ mt: 1.5, '& td, & th': { borderColor: 'rgb(138 90 0 / .15)' } }}>
+          <Box sx={{ overflowX: 'auto', mt: 1.5 }}>
+          <Table size="small" sx={{ '& td, & th': { borderColor: 'rgb(138 90 0 / .15)' } }}>
             <TableHead>
               <TableRow>
                 <TableCell>כלי</TableCell>
@@ -206,6 +211,7 @@ export default function GardenData() {
               ))}
             </TableBody>
           </Table>
+          </Box>
           {needs.some((r) => r.missing) && (
             <Box role="note" sx={{ display: 'flex', gap: 1.5, mt: 2, p: 1.75, borderRadius: '12px', bgcolor: '#FFFBF1', color: 'error.main', boxShadow: 'var(--shadow-tag)' }}>
               <TriangleAlert size={20} className="sketch" style={{ flexShrink: 0, marginTop: 2 }} />

@@ -41,7 +41,7 @@ export default function GuyLayout() {
     path === '/guy/reports' ? <Reports /> : path === '/guy/data' ? <GardenData /> : path === '/guy/checklist' ? <ChecklistEditor /> : <Board />
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
+    <Box sx={{ display: 'flex', height: '100dvh', overflow: 'hidden' }}>
       <Box
         component="nav"
         className="paper-deep"
@@ -49,16 +49,15 @@ export default function GuyLayout() {
           width: SIDEBAR,
           flexShrink: 0,
           display: { xs: 'none', md: 'block' },
-          position: 'sticky',
-          top: 0,
-          height: '100dvh',
+          overflowY: 'auto',
           boxShadow: 'inset -1px 0 0 rgb(92 70 30 / .12), 6px 0 18px -14px rgb(92 70 30 / .5)',
         }}
       >
         <SideNav path={path} />
       </Box>
 
-      <Box sx={{ flex: 1, minWidth: 0 }}>
+      {/* Only the content column scrolls; the sidebar stays put. */}
+      <Box id="scroll-root" sx={{ flex: 1, minWidth: 0, overflow: 'auto' }}>
         <AppBar position="sticky" elevation={0} className="paper-deep" sx={{ display: { md: 'none' }, color: 'text.primary' }}>
           <Toolbar sx={{ gap: 1 }}>
             <IconButton edge="start" onClick={() => setMobileOpen(true)} aria-label="תפריט">

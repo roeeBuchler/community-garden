@@ -48,7 +48,7 @@ export const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         root: { borderColor: '#EDE4CC', fontSize: 15 },
-        head: { color: '#6B675E', fontWeight: 500, fontSize: 13, whiteSpace: 'nowrap' },
+        head: { color: '#6B675E', fontWeight: 500, fontSize: 13 },
       },
     },
     MuiOutlinedInput: { styleOverrides: { root: { background: '#FFFDF7', borderRadius: 12 } } },

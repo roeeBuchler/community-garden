@@ -8,14 +8,12 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
   Typography,
 } from '@mui/material'
-import { ArrowDown, ArrowUp, Lock, Plus } from 'lucide-react'
+import { GripVertical, Lock, Plus } from 'lucide-react'
 import { setLeaveGuard } from '../route'
 import { HOURS, update, useGarden, type Kind } from '../store'
 import { cardTitle, PageHead, Sheet, useSnack } from './ui'
@@ -46,14 +44,16 @@ export default function ChecklistEditor() {
   }, [dirty])
 
   const setTasks = (next: string[]) => setDraft({ ...draft, [kind]: next })
-  const move = (i: number, by: number) => {
+  const [dragging, setDragging] = useState<number | null>(null)
+  const moveTo = (from: number, to: number) => {
+    if (to < 0 || to >= tasks.length || from === to) return
     const next = [...tasks]
-    ;[next[i], next[i + by]] = [next[i + by], next[i]]
+    next.splice(to, 0, ...next.splice(from, 1))
     setTasks(next)
   }
   const add = () => {
     const t = newTask.trim()
-    if (!t || tasks.length >= MAX_TASKS) return
+    if (!t || tasks.length >= MAX_TASKS || tasks.includes(t)) return
     setTasks([...tasks, t])
     setNewTask('')
     input.current?.focus()
@@ -99,33 +99,58 @@ export default function ChecklistEditor() {
           משימות למשמרת
         </Typography>
         <Typography sx={{ color: 'text.secondary', fontSize: 14, mt: -1, mb: 2 }}>
-          עד {MAX_TASKS} משימות, כדי שהצ'קליסט ייקח פחות מדקה. החצים משנים את הסדר.
+          עד {MAX_TASKS} משימות, כדי שהצ'קליסט ייקח פחות מדקה. גוררים משימה כדי לשנות את הסדר.
         </Typography>
         <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 1 }}>
           {tasks.map((t, i) => (
             <Box
               component="li"
-              key={`${t}-${i}`}
-              sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, pl: 2, borderRadius: '12px', bgcolor: 'var(--color-muted)' }}
+              key={t}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move'
+                setDragging(i)
+              }}
+              onDragOver={(e) => {
+                e.preventDefault()
+                if (dragging !== null && dragging !== i) {
+                  moveTo(dragging, i)
+                  setDragging(i)
+                }
+              }}
+              onDragEnd={() => setDragging(null)}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                p: 1,
+                pl: 2,
+                borderRadius: '12px',
+                bgcolor: 'var(--color-muted)',
+                cursor: 'grab',
+                transition: 'box-shadow .15s, opacity .15s',
+                ...(dragging === i && { opacity: 0.55, boxShadow: 'var(--shadow-sheet)' }),
+              }}
             >
+              {/* Keyboard alternative to dragging: focus the handle and use the arrow keys. */}
+              <Box
+                component="button"
+                type="button"
+                aria-label={`גרירה לשינוי הסדר: ${t}. אפשר גם בחיצי המקלדת`}
+                onKeyDown={(e: React.KeyboardEvent<HTMLButtonElement>) => {
+                  const by = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+                  if (!by) return
+                  e.preventDefault()
+                  moveTo(i, i + by)
+                }}
+                sx={{ display: 'grid', placeItems: 'center', border: 0, bgcolor: 'transparent', color: 'text.secondary', cursor: 'grab', p: 0.5, borderRadius: '6px' }}
+              >
+                <GripVertical size={18} />
+              </Box>
               <Typography className="num" sx={{ color: 'text.secondary', width: 20 }}>
                 {i + 1}
               </Typography>
               <Typography sx={{ flex: 1 }}>{t}</Typography>
-              <Tooltip title="למעלה">
-                <span>
-                  <IconButton size="small" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`להעביר למעלה: ${t}`}>
-                    <ArrowUp size={17} />
-                  </IconButton>
-                </span>
-              </Tooltip>
-              <Tooltip title="למטה">
-                <span>
-                  <IconButton size="small" disabled={i === tasks.length - 1} onClick={() => move(i, 1)} aria-label={`להעביר למטה: ${t}`}>
-                    <ArrowDown size={17} />
-                  </IconButton>
-                </span>
-              </Tooltip>
               <Button color="error" size="small" onClick={() => setTasks(tasks.filter((_, j) => j !== i))} sx={{ minHeight: 34 }}>
                 הסרה
               </Button>

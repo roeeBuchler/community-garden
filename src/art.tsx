@@ -109,69 +109,6 @@ export function Scribble({ className = '' }: { className?: string }) {
   )
 }
 
-/* ---------- onboarding illustrations: drawn in the notebook's margin ---------- */
-
-const ink = { fill: 'none', stroke: '#2E2A24', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-
-/** 2.0.1 – a calendar page with a seedling growing out of the circled day. */
-export function IllustrationCalendar(p: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 120 110" className="sketch" aria-hidden {...p}>
-      <path d="M18 30h76c3 0 5 2 5 5v56c0 3-2 5-5 5H18c-3 0-5-2-5-5V35c0-3 2-5 5-5Z" {...ink} fill="#FFFBF1" />
-      <path d="M13 44h86" {...ink} />
-      {[30, 48, 66, 84].map((x) => (
-        <path key={x} d={`M${x} 24v12`} {...ink} />
-      ))}
-      {[25, 43, 61, 79].flatMap((x) => [55, 71, 85].map((y) => <path key={`${x}${y}`} d={`M${x} ${y}h7`} stroke="#B9AF95" strokeWidth="2.4" strokeLinecap="round" />))}
-      <ellipse cx="65" cy="71" rx="11" ry="8" fill="#DCEBD3" stroke="#2F6B3A" strokeWidth="2" />
-      <path d="M65 66V40" stroke="#2F6B3A" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-      <path d="M65 48c-9 .5-13-4-14-12 8-.3 13 4 14 12Z" fill="#8DB892" stroke="#2F6B3A" strokeWidth="2" />
-      <path d="M65 43c0-8 5-12.6 13.5-13-.8 8.6-5.5 12.8-13.5 13Z" fill="#8DB892" stroke="#2F6B3A" strokeWidth="2" />
-    </svg>
-  )
-}
-
-/** 2.0.2 – a watering can handed from one pot to another. */
-export function IllustrationHandover(p: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 120 110" className="sketch" aria-hidden {...p}>
-      <path d="M12 74h26l-3 22H15Z" {...ink} fill="#E6E7E3" />
-      <path d="M82 74h26l-3 22H85Z" {...ink} fill="#DCEBD3" />
-      <path d="M25 74V62M25 66c-5 0-7-3-7.5-7 4.5 0 7.5 2.5 7.5 7Z" {...ink} />
-      <path d="M95 74V58M95 64c-6 0-8.5-3.5-9-8.5 5.5 0 9 3 9 8.5ZM95 61c0-5 3-8 8.5-8.2-.5 5.5-3.5 8-8.5 8.2Z" stroke="#2F6B3A" fill="#8DB892" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M30 44c14-20 46-22 60-4" fill="none" stroke="#2F6B3A" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1 6" />
-      <path d="M84 33l7 8-10 2" fill="none" stroke="#2F6B3A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <g transform="translate(46 10) rotate(-8)">
-        <path d="M4 16h19l-1 13c0 2-1.4 3-3 3H8c-1.6 0-3-1-3-3Z" {...ink} fill="#FBEBC4" />
-        <path d="M23 21l10-8M31 10l4 5" {...ink} />
-        <path d="M8 16c0-5 3-7.5 6.5-7.5S21 11 20.5 16" {...ink} />
-      </g>
-    </svg>
-  )
-}
-
-/** 2.0.3 – a clipboard with ticks and a trowel leaning on it. */
-export function IllustrationClipboard(p: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 120 110" className="sketch" aria-hidden {...p}>
-      <path d="M26 18h58c3 0 5 2 5 5v72c0 3-2 5-5 5H26c-3 0-5-2-5-5V23c0-3 2-5 5-5Z" {...ink} fill="#FFFBF1" />
-      <path d="M43 12h24v12H43Z" {...ink} fill="#E6DCC0" />
-      {[42, 60, 78].map((y, i) => (
-        <g key={y}>
-          <path d={`M31 ${y - 6}h10v10H31Z`} fill={i < 2 ? '#2F6B3A' : '#FFFBF1'} stroke="#2F6B3A" strokeWidth="2" strokeLinejoin="round" />
-          {i < 2 && <path d={`M33 ${y - 1}l2.6 2.6L39.5 ${y - 3.5}`} fill="none" stroke="#FFFBF1" strokeWidth="2" strokeLinecap="round" />}
-          <path d={`M48 ${y - 1}h${i === 1 ? 24 : 30}`} stroke="#B9AF95" strokeWidth="2.6" strokeLinecap="round" />
-        </g>
-      ))}
-      <g transform="translate(78 46) rotate(24)">
-        <path d="M10 22C3 20-2 27-1 48c13-6 16-16 11-26Z" fill="#8DB892" stroke="#2F6B3A" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M10 22l2-9" stroke="#2E2A24" strokeWidth="2" strokeLinecap="round" />
-        <path d="M12 13l2-11" stroke="#6B675E" strokeWidth="5" strokeLinecap="round" />
-      </g>
-    </svg>
-  )
-}
-
 /* ---------- leaf confetti ---------- */
 
 const LEAF_COLORS = ['#2F6B3A', '#8DB892', '#1F4A28', '#E9A92B', '#8DB892']

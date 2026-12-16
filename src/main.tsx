@@ -8,7 +8,6 @@ import { SketchDefs } from './art'
 import GuyLayout from './guy/Layout'
 import FieldLog from './phone/FieldLog'
 import MyShifts from './phone/MyShifts'
-import Onboarding from './phone/Onboarding'
 import ShiftChecklist from './phone/ShiftChecklist'
 import { useRoute } from './route'
 import { rtlCache, theme } from './theme'
@@ -18,7 +17,6 @@ const PAGES: Record<string, () => React.ReactElement> = {
   '/guy-phone': FieldLog,
   '/inbal': MyShifts,
   '/inbal/checklist': ShiftChecklist,
-  '/inbal/welcome': Onboarding,
 }
 
 function App() {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck, Check, HelpCircle } from 'lucide-react'
+import { CalendarCheck, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
@@ -128,7 +128,7 @@ export default function MyShifts() {
         </p>
         {missing > 0 && (
           <p className="mt-3 rounded-xl bg-sheet px-3 py-2 text-[15px] font-semibold text-sun-text shadow-[var(--shadow-tag)]">
-            חסרים {missing} כלי שתילה – אפשר להביא מהבית
+            חסרים {missing} כלי שתילה
           </p>
         )}
         {ev.inbalJoined ? (
@@ -166,10 +166,6 @@ export default function MyShifts() {
           </BigButton>
         )}
       </section>
-
-      <button type="button" onClick={() => go('/inbal/welcome')} className="mx-auto mt-8 flex min-h-11 items-center gap-2 px-3 text-[15px] text-leaf underline underline-offset-4">
-        <HelpCircle className="size-4" /> איך זה עובד
-      </button>
 
       {/* ---------- bottom sheets ---------- */}
       <Sheet
@@ -250,7 +246,7 @@ export default function MyShifts() {
         open={pop?.t === 'event'}
         onClose={close}
         title="נרשמת ליום השתילה"
-        text={`${dayLabel(ev.day, ev.month)}, ${ev.hours}, ${ev.name}.${missing > 0 ? ` חסרים ${missing} כלי שתילה, ואם יש לך בבית אפשר להביא.` : ''}`}
+        text={`${dayLabel(ev.day, ev.month)}, ${ev.hours}, ${ev.name}.${missing > 0 ? ` חסרים ${missing} כלי שתילה.` : ''}`}
       />
     </PhoneShell>
   )
