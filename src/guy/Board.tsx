@@ -129,7 +129,7 @@ export default function Board() {
               </span>
             ))}
           </Typography>
-          <Button variant="contained" onClick={() => setDlg({ t: 'assign', id: cancelled[0].id })} sx={{ bgcolor: '#FFFBF1', color: 'primary.dark', '&:hover': { bgcolor: '#fff' } }}>
+          <Button variant="contained" onClick={() => setDlg({ t: 'assign', id: cancelled[0].id })} sx={{ flexShrink: 0 }}>
             שיבוץ ידני
           </Button>
         </Box>
