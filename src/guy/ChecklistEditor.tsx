@@ -94,7 +94,7 @@ export default function ChecklistEditor() {
         <ToggleButton value="teens">משמרת אחר הצהריים, {HOURS.teens}</ToggleButton>
       </ToggleButtonGroup>
 
-      <Sheet sx={{ maxWidth: 860 }}>
+      <Sheet>
         <Typography sx={cardTitle} component="h2">
           משימות למשמרת
         </Typography>
