@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Check } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { dayLabel, HOURS, relDay, type Shift } from '../store'
+import { dayLabel, HOURS, NOW, relDay, startsAt, TODAY, type Shift } from '../store'
 import { BigButton } from './Shell'
 
 const when = (s: Shift) => {
@@ -12,19 +12,25 @@ const when = (s: Shift) => {
 
 export function UpcomingCard({
   s,
+  title,
   onYes,
   onNo,
+  onGiveBack,
   onChecklist,
 }: {
   s: Shift
+  title: string
   onYes?: () => void
   onNo?: () => void
+  onGiveBack?: () => void
   onChecklist?: () => void
 }) {
   const confirmed = s.status === 'confirmed'
+  const today = s.day === TODAY
+  const started = startsAt(s) <= NOW
   return (
     <section className={`sheet relative rounded-[22px] p-5`}>
-      <p className="text-sm font-semibold text-leaf">המשמרת הקרובה שלך</p>
+      <p className="text-sm font-semibold text-leaf">{title}</p>
       <h2 className="num mt-1 text-[27px] leading-tight font-bold text-ink">{when(s)}</h2>
       <p className="num mt-0.5 text-[16px] text-pencil">
         {HOURS[s.kind]}, {s.kind === 'volunteers' ? 'משמרת בוקר בגינה' : 'משמרת אחר הצהריים בגינה'}
@@ -35,11 +41,15 @@ export function UpcomingCard({
           <Check className="size-4" /> אישרת הגעה
         </Badge>
       )}
+      {confirmed && !today && <p className="mt-2 text-[15px] text-pencil">הצ'קליסט ייפתח כאן ביום המשמרת.</p>}
       <div className={`mt-4 grid gap-3`}>
-        {confirmed ? <BigButton onClick={onChecklist}>לצ'קליסט של המשמרת</BigButton> : <BigButton onClick={onYes}>מגיעה</BigButton>}
-        <BigButton variant="outline" onClick={onNo}>
-          לא יכולה להגיע
-        </BigButton>
+        {!confirmed && <BigButton onClick={onYes}>מגיעה</BigButton>}
+        {confirmed && today && <BigButton onClick={onChecklist}>לצ'קליסט של המשמרת</BigButton>}
+        {!started && (
+          <BigButton variant="outline" onClick={s.before ? onGiveBack : onNo}>
+            {!s.before ? 'לא יכולה להגיע' : s.replacing ? 'ביטול ההחלפה' : 'ביטול ההרשמה'}
+          </BigButton>
+        )}
       </div>
     </section>
   )

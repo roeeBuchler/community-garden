@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { parseCount } from '../parse'
 import { go } from '../route'
-import { update, useGarden } from '../store'
+import { dayLabel, TODAY, update, useGarden } from '../store'
 import { BigButton, PhoneHeader, PhoneShell, Sheet } from './Shell'
 
 export default function FieldLog() {
@@ -47,7 +47,7 @@ export default function FieldLog() {
       month.water += reading - d.meter.value
       month.seedlingsIn += inCount
       month.seedlingsOut += outCount
-      d.meter = { value: reading, date: 'שלישי 15.12' }
+      d.meter = { value: reading, date: dayLabel(TODAY) }
     })
     setSaved(true)
     setMeter('')
@@ -61,7 +61,7 @@ export default function FieldLog() {
 
   return (
     <PhoneShell>
-      <PhoneHeader title="תיעוד בסיבוב בגינה" sub="שלישי 15.12, 18:20" />
+      <PhoneHeader title="תיעוד בסיבוב בגינה" sub={dayLabel(TODAY)} />
 
       <div className="grid gap-4">
         <Card className="gap-2 px-5 py-5">

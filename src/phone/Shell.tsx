@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeftRight, LogOut, RotateCcw, Settings } from 'lucide-react'
+import { ArrowLeftRight, CalendarClock, LogOut, RotateCcw, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { go, INTERFACES } from '../route'
-import { resetSample } from '../store'
+import { resetSample, setShiftDay, useGarden } from '../store'
 
 /** The phone column. On a computer it sits in the middle of the desk like a notebook. */
 export function PhoneShell({ children }: { children: ReactNode }) {
@@ -52,6 +52,7 @@ function IconBtn({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function InterfaceMenu() {
+  const { shiftDay } = useGarden()
   return (
     <DropdownMenu dir="rtl">
       <DropdownMenuTrigger asChild>
@@ -67,6 +68,9 @@ function InterfaceMenu() {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
+        <DropdownMenuItem className="py-2.5 text-[15px]" onSelect={() => setShiftDay(!shiftDay)}>
+          <CalendarClock className="size-4" /> {shiftDay ? 'חזרה ליום שלישי 15.12, 09:41' : 'מעבר ליום המשמרת, רביעי 16.12, 11:40'}
+        </DropdownMenuItem>
         <DropdownMenuItem
           className="py-2.5 text-[15px] text-pencil"
           onSelect={() => {

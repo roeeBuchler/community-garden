@@ -14,6 +14,8 @@ export interface Shift {
   cancelledAt?: string
   replacing?: string
   reportId?: string
+  /** How the shift looked before Inbal took it, so she can give it back until it starts. */
+  before?: { person: string | null; status: ShiftStatus; cancelledAt?: string }
 }
 export interface Tool {
   id: string
@@ -41,6 +43,8 @@ export interface GardenEvent {
   expected: number
   needs: Record<string, number>
   inbalJoined: boolean
+  /** Tools Inbal said she will bring from home, by tool id. */
+  brings: Record<string, number>
 }
 export interface Report {
   id: string
@@ -64,7 +68,8 @@ export interface NextWeek {
   copyLast: boolean
 }
 export interface State {
-  v: 1
+  v: 2
+  shiftDay: boolean // the demo clock: false = Tuesday 15.12 09:41, true = Wednesday 16.12 11:40
   shifts: Shift[]
   tools: Tool[]
   months: Month[]
@@ -78,8 +83,13 @@ export interface State {
 
 /* ---------- calendar helpers: the prototype lives on Tuesday 15.12.2026, 09:41 ---------- */
 
-export const TODAY = 15
-export const NOW = new Date(2026, 11, 15, 9, 41)
+export let TODAY = 15
+export let NOW = new Date(2026, 11, 15, 9, 41)
+/** The demo menu can jump to Wednesday 16.12, 11:40: the end of Inbal's shift, when the report opens. */
+function syncClock(s: State) {
+  TODAY = s.shiftDay ? 16 : 15
+  NOW = s.shiftDay ? new Date(2026, 11, 16, 11, 40) : new Date(2026, 11, 15, 9, 41)
+}
 export const WEEK = [13, 14, 15, 16, 17]
 const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
@@ -141,15 +151,19 @@ export function formatTools(g: State, counts: Record<string, number>) {
 export function eventShortage(g: State) {
   const rows = Object.entries(g.event.needs).map(([id, need]) => {
     const tool = g.tools.find((t) => t.id === id)!
-    return { tool, need, have: tool.ok, missing: Math.max(0, need - tool.ok) }
+    const brings = g.event.brings[id] ?? 0
+    return { tool, need, have: tool.ok, brings, missing: Math.max(0, need - tool.ok - brings) }
   })
   return { rows, missing: rows.reduce((n, r) => n + r.missing, 0) }
 }
 
-export const inbalNext = (g: State) =>
+/** A local date and time as datetime-local inputs expect it. */
+export const inputValue = (d: Date) => new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+/** Inbal's shifts from today on, the closest first. */
+export const inbalUpcoming = (g: State) =>
   g.shifts
     .filter((s) => s.person === 'ענבל' && (s.status === 'pending' || s.status === 'confirmed') && s.day >= TODAY)
-    .sort((a, b) => +startsAt(a) - +startsAt(b))[0]
+    .sort((a, b) => +startsAt(a) - +startsAt(b))
 
 export const openForInbal = (g: State) =>
   g.shifts
@@ -185,7 +199,8 @@ function seed(): State {
     ...extra,
   })
   return {
-    v: 1,
+    v: 2,
+    shiftDay: false,
     shifts: [
       S('teens', 13, 'נועה', 'reported', { reportId: 'r3' }),
       S('teens', 14, 'איתי', 'reported', { reportId: 'r1' }),
@@ -220,6 +235,7 @@ function seed(): State {
       expected: 22,
       needs: { trowel: 15, gloves: 15, can: 4 },
       inbalJoined: false,
+      brings: {},
     },
     reports: [
       R('r1', 14, 12, 'teens', 'איתי', {
@@ -257,22 +273,24 @@ function seed(): State {
 
 /* ---------- the store ---------- */
 
-const KEY = 'garden-notebook-v1'
+const KEY = 'garden-notebook-v2'
 const listeners = new Set<() => void>()
 
 function load(): State {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    if (s?.v === 1) return s
+    if (s?.v === 2) return s
   } catch {
     /* fall through to fresh sample data */
   }
   return seed()
 }
 let state = load()
+syncClock(state)
 
 function set(next: State) {
   state = next
+  syncClock(next)
   localStorage.setItem(KEY, JSON.stringify(next))
   listeners.forEach((l) => l())
 }
@@ -297,4 +315,18 @@ export function update(change: (draft: State) => void): State {
 }
 export const restore = (s: State) => set(s)
 export const resetSample = () => set(seed())
+/** Give back a shift Inbal took: it looks exactly as it did before, so Guy does not see a cancellation by her. */
+export function giveBack(s: Shift) {
+  if (!s.before) return
+  Object.assign(s, s.before)
+  delete s.before
+  delete s.replacing
+}
+/** Demo only: move between the day before the shift and the shift itself. */
+export const setShiftDay = (on: boolean) =>
+  update((d) => {
+    d.shiftDay = on
+    const own = findShift(d, 'volunteers-16')
+    if (on && own.person === 'ענבל' && own.status === 'pending') own.status = 'confirmed'
+  })
 export const findShift = (g: State, id: string) => g.shifts.find((s) => s.id === id)!

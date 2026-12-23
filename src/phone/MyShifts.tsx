@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck, Check } from 'lucide-react'
+import { CalendarCheck, Check, Minus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
@@ -10,8 +10,12 @@ import {
   dayLabel,
   eventShortage,
   findShift,
-  inbalNext,
+  giveBack,
+  inbalUpcoming,
+  inputValue,
+  NOW,
   openForInbal,
+  relDay,
   restore,
   shiftLabel,
   TODAY,
@@ -30,12 +34,16 @@ type Pop =
   | { t: 'event'; before: State }
   | null
 
+const STEP = 'grid size-11 place-items-center rounded-xl bg-sheet text-sun-text shadow-[var(--shadow-tag)] disabled:opacity-35'
+
 export default function MyShifts() {
   const g = useGarden()
   const [pop, setPop] = useState<Pop>(null)
-  const next = inbalNext(g)
+  const mine = inbalUpcoming(g)
+  const next = mine[0]
   const open = openForInbal(g).slice(0, 3)
-  const { missing } = eventShortage(g)
+  const { rows, missing } = eventShortage(g)
+  const short = rows.filter((r) => r.need > r.have)
   const ev = g.event
   const close = () => setPop(null)
 
@@ -45,7 +53,7 @@ export default function MyShifts() {
     update((d) => {
       d.inbal.pushShown = true
     })
-    toast('תזכורת: מחר יש לך משמרת בגינה', {
+    toast(`תזכורת: ${relDay(next.day) || `ביום ${dayLabel(next.day)}`} יש לך משמרת בגינה`, {
       description: `${shiftLabel(next)}. לחצי כדי לאשר שאת מגיעה.`,
       id: 'push-reminder',
       icon: <Seedling size={20} />,
@@ -58,20 +66,30 @@ export default function MyShifts() {
     <PhoneShell>
       <PhoneHeader title="שלום ענבל" sub={dayLabel(TODAY)} />
 
-      <div id="next-shift">
-        {next ? (
+      <div id="next-shift" className="grid gap-4">
+        {mine.map((s, i) => (
           <UpcomingCard
-            s={next}
+            key={s.id}
+            s={s}
+            title={i ? 'עוד משמרת שלך' : 'המשמרת הקרובה שלך'}
             onYes={() => {
               update((d) => {
-                findShift(d, next.id).status = 'confirmed'
+                findShift(d, s.id).status = 'confirmed'
               })
-              setPop({ t: 'confirmed', id: next.id })
+              setPop({ t: 'confirmed', id: s.id })
             }}
-            onNo={() => setPop({ t: 'ask-cancel', id: next.id })}
+            onNo={() => setPop({ t: 'ask-cancel', id: s.id })}
+            onGiveBack={() => {
+              const before = update((d) => giveBack(findShift(d, s.id)))
+              toast(s.replacing ? 'ההחלפה בוטלה' : 'ההרשמה בוטלה', {
+                description: 'המשמרת חזרה לרשימת המשמרות הפנויות.',
+                action: { label: 'ביטול', onClick: () => restore(before) },
+              })
+            }}
             onChecklist={() => go('/inbal/checklist')}
           />
-        ) : (
+        ))}
+        {!next && (
           <section className="sheet rounded-[22px] p-5">
             <p className="text-sm font-semibold text-leaf">המשמרת הקרובה שלך</p>
             <h2 className="mt-1 text-[22px] font-bold">אין לך משמרות קרובות</h2>
@@ -91,6 +109,7 @@ export default function MyShifts() {
               const replacing = s.status === 'cancelled'
               const before = update((d) => {
                 const x = findShift(d, s.id)
+                x.before = { person: x.person, status: x.status, cancelledAt: x.cancelledAt }
                 if (replacing) x.replacing = x.person ?? undefined
                 x.person = 'ענבל'
                 x.status = 'confirmed'
@@ -128,9 +147,33 @@ export default function MyShifts() {
         </p>
         {missing > 0 && (
           <p className="mt-3 rounded-xl bg-sheet px-3 py-2 text-[15px] font-semibold text-sun-text shadow-[var(--shadow-tag)]">
-            חסרים {missing} כלי שתילה
+            חסרים {missing} כלי שתילה, אפשר להביא מהבית
           </p>
         )}
+        {missing === 0 && short.length > 0 && (
+          <p className="mt-3 rounded-xl bg-sheet px-3 py-2 text-[15px] font-semibold text-leaf-deep shadow-[var(--shadow-tag)]">יש מספיק כלים לכולם</p>
+        )}
+        {ev.inbalJoined &&
+          short.map((r) => {
+            const step = (by: number) =>
+              update((d) => {
+                d.event.brings[r.tool.id] = r.brings + by
+              })
+            return (
+              <div key={r.tool.id} className="mt-3 flex items-center gap-3">
+                <span className="flex-1 text-[16px]">{r.tool.name} שאביא מהבית</span>
+                <button type="button" aria-label={`עוד ${r.tool.name}`} disabled={!r.missing} onClick={() => step(1)} className={STEP}>
+                  <Plus className="size-5" />
+                </button>
+                <span className="num w-7 text-center text-[20px] font-semibold" aria-live="polite">
+                  {r.brings}
+                </span>
+                <button type="button" aria-label={`פחות ${r.tool.name}`} disabled={!r.brings} onClick={() => step(-1)} className={STEP}>
+                  <Minus className="size-5" />
+                </button>
+              </div>
+            )
+          })}
         {ev.inbalJoined ? (
           <div className="mt-4 flex items-center justify-between gap-3">
             <Badge className="h-8 gap-1.5 rounded-full bg-sheet px-3 text-[15px] text-leaf-deep">
@@ -143,6 +186,7 @@ export default function MyShifts() {
                 const before = update((d) => {
                   d.event.inbalJoined = false
                   d.event.expected -= 1
+                  d.event.brings = {}
                 })
                 toast('ההרשמה לאירוע בוטלה', { action: { label: 'ביטול', onClick: () => restore(before) } })
               }}
@@ -173,12 +217,7 @@ export default function MyShifts() {
         onClose={close}
         title="תודה ענבל, אישרת הגעה"
         text={pop?.t === 'confirmed' ? `${shiftLabel(findShift(g, pop.id))}. גיא רואה שאת מגיעה, ותקבלי תזכורת כמה שעות לפני המשמרת.` : ''}
-      >
-        <BigButton onClick={() => go('/inbal/checklist')}>לצ'קליסט של המשמרת</BigButton>
-        <BigButton variant="ghost" onClick={close}>
-          סגירה
-        </BigButton>
-      </Sheet>
+      />
 
       <Sheet
         open={pop?.t === 'ask-cancel'}
@@ -194,7 +233,7 @@ export default function MyShifts() {
             const before = update((d) => {
               const x = findShift(d, pop.id)
               x.status = 'cancelled'
-              x.cancelledAt = '09:41'
+              x.cancelledAt = inputValue(NOW).slice(11)
             })
             setPop({ t: 'cancelled', before, label: shiftLabel(s) })
           }}
@@ -228,7 +267,7 @@ export default function MyShifts() {
         open={pop?.t === 'took'}
         onClose={close}
         title="המשמרת שלך"
-        text={pop?.t === 'took' ? `${pop.label}. גיא קיבל עדכון ש${pop.replacing ? 'את מחליפה' : 'נרשמת'}.` : ''}
+        text={pop?.t === 'took' ? `${pop.label}. גיא קיבל עדכון ש${pop.replacing ? 'את מחליפה' : 'נרשמת'}. אפשר להתחרט בכרטיס המשמרת עד שהיא מתחילה.` : ''}
       >
         <BigButton onClick={close}>סגירה</BigButton>
         <BigButton
@@ -246,7 +285,7 @@ export default function MyShifts() {
         open={pop?.t === 'event'}
         onClose={close}
         title="נרשמת ליום השתילה"
-        text={`${dayLabel(ev.day, ev.month)}, ${ev.hours}, ${ev.name}.${missing > 0 ? ` חסרים ${missing} כלי שתילה.` : ''}`}
+        text={`${dayLabel(ev.day, ev.month)}, ${ev.hours}, ${ev.name}.${missing > 0 ? ` חסרים ${missing} כלי שתילה. אם יש לך בבית, אפשר לסמן בכרטיס האירוע כמה תביאי.` : ''}`}
       />
     </PhoneShell>
   )

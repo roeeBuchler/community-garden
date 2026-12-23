@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress'
 import { Textarea } from '@/components/ui/textarea'
 import { LeafConfetti, Seedling, TOOL_ICON } from '../art'
 import { go } from '../route'
-import { dayLabel, findShift, HOURS, inbalNext, inbalShiftsThisMonth, update, useGarden } from '../store'
+import { dayLabel, findShift, HOURS, inbalShiftsThisMonth, inbalUpcoming, NOW, startsAt, TODAY, update, useGarden } from '../store'
 import { TaskRow } from './cards'
 import { BigButton, PhoneShell, Sheet } from './Shell'
 
@@ -13,7 +13,7 @@ const ORDINAL = ['הראשונה', 'השנייה', 'השלישית', 'הרביע
 
 export default function ShiftChecklist() {
   const g = useGarden()
-  const [shiftId] = useState(() => inbalNext(g)?.id)
+  const [shiftId] = useState(() => inbalUpcoming(g).find((s) => s.day === TODAY)?.id)
   const shift = shiftId ? findShift(g, shiftId) : undefined
   const tasks = shift ? g.checklists[shift.kind] : []
   const [done, setDone] = useState<boolean[]>(() => tasks.map(() => false))
@@ -26,7 +26,9 @@ export default function ShiftChecklist() {
   const toolsDone = noTools || Object.values(tools).some((n) => n > 0)
   const total = tasks.length + 2
   const checked = done.filter(Boolean).length + Number(toolsDone) + Number(irrigation)
-  const ready = toolsDone && irrigation
+  const started = !!shift && startsAt(shift) <= NOW
+  const ready = toolsDone && irrigation && started
+  const next = inbalUpcoming(g)[0]
 
   const back = (
     <button type="button" onClick={() => go('/inbal')} className="-ms-1 flex min-h-11 items-center gap-1 text-[15px] font-semibold text-leaf">
@@ -39,7 +41,9 @@ export default function ShiftChecklist() {
       <PhoneShell>
         {back}
         <h1 className="mt-2 font-hand text-[36px] leading-none">הצ'קליסט של המשמרת</h1>
-        <p className="mt-4 text-[17px] text-pencil">אין לך משמרת פעילה כרגע. הצ'קליסט יופיע כאן כשתהיה לך משמרת קרובה.</p>
+        <p className="mt-4 text-[17px] text-pencil">
+          {next ? `הצ'קליסט ייפתח ביום המשמרת, ${dayLabel(next.day)}.` : "אין לך משמרת היום. הצ'קליסט ייפתח ביום המשמרת הבאה שלך."}
+        </p>
       </PhoneShell>
     )
 
@@ -150,7 +154,7 @@ export default function ShiftChecklist() {
         <BigButton disabled={!ready} onClick={submit}>
           סיום משמרת ושליחת דיווח לגיא
         </BigButton>
-        {!ready && <p className="mt-2 text-center text-[13px] text-pencil">הכפתור נפתח רק אחרי סימון סעיפי החובה</p>}
+        {!ready && <p className="mt-2 text-center text-[13px] text-pencil">{started ? 'הכפתור נפתח רק אחרי סימון סעיפי החובה' : `אפשר לסיים את המשמרת רק אחרי שהיא מתחילה, ב-${HOURS[shift.kind].slice(0, 5)}`}</p>}
       </div>
 
       {finished !== null && finished >= 4 && <LeafConfetti />}

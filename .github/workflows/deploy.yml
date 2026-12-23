@@ -28,10 +28,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/check-parse.ts
-      - run: npm run build
+      - run: node scripts/check-shifts.ts
+      # Two versions side by side: the assignment 3 site (tag a3) at the root, this one under /a4/
+      - run: npm run build -- --base /community-garden/a4/
+      - uses: actions/checkout@v4
+        with:
+          ref: a3
+          path: a3
+      - run: npm ci && npm run build && mv ../dist dist/a4
+        working-directory: a3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: a3/dist
       - id: deployment
         uses: actions/deploy-pages@v4

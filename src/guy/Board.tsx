@@ -29,6 +29,7 @@ import {
   gx,
   HOURS,
   KIND_LABEL,
+  inputValue,
   NOW,
   PEOPLE,
   shiftLabel,
@@ -125,7 +126,7 @@ export default function Board() {
             {cancelled.map((s) => (
               <span key={s.id} style={{ display: 'block' }}>
                 משמרת בוטלה ואין לה מחליף: {shiftLabel(s)}. {s.person} {gx(s.person, 'ביטל', 'ביטלה')}
-                {s.cancelledAt ? ` ב-${s.cancelledAt}` : ''}, בקשת ההחלפה נשלחה ל-4 {s.kind === 'teens' ? 'נערים זמינים' : 'מתנדבים זמינים'} ואף אחד עוד לא לקח אותה.
+                {s.cancelledAt ? ` ב-${s.cancelledAt}` : ''}, בקשת ההחלפה נשלחה {s.kind === 'teens' ? 'לנערים הזמינים' : 'למתנדבים הזמינים'} ואף אחד עוד לא לקח אותה.
               </span>
             ))}
           </Typography>
@@ -453,6 +454,7 @@ function AssignDialog({ shiftId, onClose, onDone }: { shiftId?: string; onClose:
       const x = findShift(d, s.id)
       if (x.status === 'cancelled') x.replacing = x.person ?? undefined
       x.person = person
+      delete x.before
       x.status = 'pending'
       delete x.cancelledAt
     })
@@ -522,6 +524,7 @@ function RemoveDialog({ s, onClose, onDone }: { s: Shift; onClose: () => void; o
               x.person = null
               x.status = 'open'
               delete x.replacing
+              delete x.before
             })
             onDone(`${p} ${gx(p, 'הוסר', 'הוסרה')} מהמשמרת של ${shiftLabel(s)}.`, before)
           }}
@@ -551,7 +554,7 @@ function Wizard({ editOnly, onClose, onOpened, onSaved }: { editOnly?: boolean; 
   const closeError = !f.close
     ? 'צריך לבחור מועד לסגירת ההרשמה.'
     : when <= NOW
-      ? `המועד הזה כבר עבר. בוחרים מועד אחרי היום, ${formatDateTime('2026-12-15T09:41')}.`
+      ? `המועד הזה כבר עבר. בוחרים מועד אחרי היום, ${formatDateTime(inputValue(NOW))}.`
       : when >= FIRST_SHIFT
         ? 'ההרשמה צריכה להיסגר לפני המשמרת הראשונה בשבוע, ראשון 20.12 ב-09:00.'
         : ''
@@ -578,7 +581,7 @@ function Wizard({ editOnly, onClose, onOpened, onSaved }: { editOnly?: boolean; 
         onBlur={() => setTouched(true)}
         error={touched && !!closeError}
         helperText={(touched && closeError) || 'אחרי הסגירה משמרת שנשארה פנויה תסומן לך באדום בלוח. אפשר לשנות את המועד גם אחרי הפתיחה.'}
-        slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: '2026-12-15T09:42', max: '2026-12-20T08:59', className: 'num' } }}
+        slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: inputValue(new Date(+NOW + 60000)), max: '2026-12-20T08:59', className: 'num' } }}
       />
       {!editOnly && (
         <Box>

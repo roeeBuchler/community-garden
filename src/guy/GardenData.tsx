@@ -220,9 +220,18 @@ export default function GardenData() {
                   .filter((r) => r.missing)
                   .map((r) => `${FEMININE.has(r.tool.id) ? 'חסרות' : 'חסרים'} ${r.missing} ${r.tool.name}`)
                   .join(', ')}
-                . כדאי לקנות לפני האירוע, וענבל רואה באפליקציה שאפשר להביא כלים מהבית.
+                . כדאי לקנות לפני האירוע. ענבל רואה את החוסר ויכולה לסמן מה היא מביאה מהבית.
               </Typography>
             </Box>
+          )}
+          {needs.some((r) => r.brings) && (
+            <Typography role="note" sx={{ mt: 1.5, fontSize: 15, fontWeight: 600, color: 'primary.main' }}>
+              ענבל מביאה מהבית:{' '}
+              {needs
+                .filter((r) => r.brings)
+                .map((r) => `${r.brings} ${r.tool.name}`)
+                .join(', ')}
+            </Typography>
           )}
         </Sheet>
       </Box>
